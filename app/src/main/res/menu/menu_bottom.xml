@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_server"
+        android:icon="@drawable/ic_wifi_tethering"
+        android:title="@string/nav_server" />
+    <item
+        android:id="@+id/tab_terminal"
+        android:icon="@drawable/ic_terminal"
+        android:title="@string/nav_terminal" />
+    <item
+        android:id="@+id/tab_dev"
+        android:icon="@drawable/ic_code"
+        android:title="@string/nav_dev" />
+    <item
+        android:id="@+id/tab_ai"
+        android:icon="@drawable/ic_ai"
+        android:title="@string/nav_ai" />
+    <item
+        android:id="@+id/tab_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/nav_settings" />
+</menu>

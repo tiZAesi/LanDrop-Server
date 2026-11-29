@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00696D">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="LanDrop 开发环境与接口调试">
+<title>LanDrop · 开发</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+  /* 首屏前先定主题，避免深色模式下白屏闪一下 */
+  try {
+    var ldTheme = localStorage.getItem('landrop.theme') || 'auto';
+    if (ldTheme !== 'light' && ldTheme !== 'dark') {
+      ldTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = ldTheme;
+  } catch (e) { /* 存储不可用时使用默认浅色 */ }
+</script>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/nav.css">
+<style>
+  /* E 站点：本页局部样式，统一 .site- 前缀，颜色全部走主题变量 */
+  .site-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .site-sub code {
+    font-family: var(--font-mono);
+    font-size: .95em;
+    background: var(--surface-3);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  .site-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--ld-radius-m);
+    background: var(--surface-2);
+  }
+
+  .site-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .site-name svg { width: 16px; height: 16px; color: var(--accent); }
+  .site-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .site-meta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-3);
+  }
+
+  .site-actions { margin-left: auto; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+  .site-editor {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--ld-radius-m);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .site-editor-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-3);
+  }
+
+  .site-editor-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .site-editor-title svg { width: 16px; height: 16px; color: var(--accent); }
+  .site-editor-title b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .site-editor-head .ld-hint { margin: 0; font-size: 11px; }
+  .site-editor-head .ld-btn { margin-left: auto; }
+
+  .site-editor-body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    min-height: 300px;
+  }
+
+  .site-files {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    border-right: 1px solid var(--border);
+    max-height: 420px;
+    overflow: auto;
+  }
+
+  .site-file {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    text-align: left;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .site-file:hover { background: var(--hover); color: var(--text); }
+  .site-file.on {
+    background: var(--sel);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    color: var(--text);
+  }
+  .site-file svg { width: 14px; height: 14px; flex: none; color: var(--text-3); }
+  .site-file .sf-path {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+  }
+  .site-file .sf-size { flex: none; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
+
+  .site-editcol { display: flex; flex-direction: column; min-width: 0; }
+
+  .site-edithead {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-path {
+    flex: 1 1 120px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-2);
+  }
+
+  .site-code {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 260px;
+    padding: 10px 12px;
+    border: 0;
+    outline: 0;
+    border-radius: 0;
+    resize: vertical;
+    background: var(--input-bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre;
+    overflow: auto;
+  }
+  .site-code:disabled { color: var(--text-3); }
+
+  .site-savehint { margin: 0; padding: 6px 10px; border-top: 1px solid var(--border); font-size: 10.5px; }
+
+  .site-progress { margin-top: 12px; }
+  .site-progress-bar { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+  .site-progress-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s ease; }
+  .site-progress-bar i.fail { background: var(--pdf); }
+  .site-progress-text { margin-top: 6px; font-size: 11.5px; color: var(--text-2); }
+
+  @media (max-width: 720px) {
+    .site-editor-body { grid-template-columns: 1fr; }
+    .site-files {
+      max-height: 168px;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .site-code { min-height: 220px; }
+  }
+</style>
+</head>
+<body class="ld-page" data-page="dev">
+<div class="ld-app">
+
+  <header class="ld-topbar">
+    <a class="ld-brand" href="/" title="返回文件站">
+      <span class="ld-brand-mark"><span data-icon="folder_open"></span></span>
+      <span class="ld-brand-name">LanDrop</span>
+      <span class="ld-brand-page">开发</span>
+    </a>
+    <span class="ld-spacer"></span>
+    <button class="ld-iconbtn" type="button" data-ld-theme aria-label="切换主题"><span data-icon="light_mode"></span></button>
+  </header>
+
+  <main class="ld-main" id="devMain">
+    <div class="ld-wrap dev-wrap">
+
+      <nav class="dev-jump" aria-label="页面分区">
+        <button class="ld-chip" type="button" data-jump="sec-env"><span data-icon="computer"></span>运行环境</button>
+        <button class="ld-chip" type="button" data-jump="sec-run"><span data-icon="code"></span>代码速测</button>
+        <button class="ld-chip" type="button" data-jump="sec-http"><span data-icon="language"></span>接口调试</button>
+        <button class="ld-chip" type="button" data-jump="sec-project"><span data-icon="folder_special"></span>项目</button>
+        <button class="ld-chip" type="button" data-jump="sec-site"><span data-icon="language"></span>站点</button>
+      </nav>
+
+      <!-- ============================ A 运行环境 ============================ -->
+      <section class="ld-sec dev-sec" id="sec-env">
+        <div class="ld-sec-head">
+          <div class="ld-sec-title"><span data-icon="computer"></span>运行环境</div>
+          <div class="ld-sec-sub" id="envSummary">正在探测…</div>
+          <div class="ld-sec-actions">
+            <button class="ld-btn sm outline" type="button" id="envRefresh">重新探测</button>
+          </div>
+        </div>
+        <div class="ld-sec-body">
+          <div class="rt-grid" id="envGrid">
+            <div class="ld-hint">正在读取运行时列表…</div>
+          </div>
+          <p class="ld-hint" id="envPaths" style="margin:10px 0 0"></p>
+        </div>
+      </section>
+
+      <!-- ============================ B 代码速测 ============================ -->
+      <section class="ld-sec dev-sec" id="sec-run">
+        <div class="ld-sec-head">
+          <div class="ld-sec-title"><span data-icon="code"></span>代码速测</div>
+          <div class="ld-sec-sub" id="runLangHint">Shell 由系统提供，无需安装</div>
+        </div>
+        <div class="ld-sec-body">
+          <div class="run-opts">
+            <label class="ld-field">
+              <span>语言</span>
+              <select class="ld-select" id="runLang">
+                <option value="sh">Shell（sh）</option>
+                <option value="js">内置 JS（Rhino，无需安装）</option>
+                <option value="python">Python</option>
+                <option value="node">Node.js</option>
+                <option value="html">HTML（预览）</option>
+              </select>
+            </label>
+            <label class="ld-field">
+              <span>超时（毫秒）</span>
+              <input class="ld-input" id="runTimeout" type="number" min="1000" max="120000" step="1000" value="30000">
+            </label>
+            <label class="ld-field">
+              <span>工作目录（可选）</span>
+              <input class="ld-input mono" id="runCwd" type="text" placeholder="默认使用服务端目录" spellcheck="false">
+            </label>
+          </div>
+
+          <textarea class="code-editor" id="runCode" spellcheck="false" autocomplete="off" autocapitalize="off"
+                    aria-label="代码" placeholder="在此输入代码，Tab 键插入两个空格"></textarea>
+
+          <details style="margin-top:8px">
+            <summary class="ld-hint" style="cursor:pointer">标准输入（可选）</summary>
+            <textarea class="ld-textarea mono" id="runStdin" rows="3" spellcheck="false"
+                      placeholder="程序运行时写入 stdin 的内容" style="margin-top:6px"></textarea>
+          </details>
+
+          <div class="ld-row" style="margin-top:10px">
+            <button class="ld-btn primary" type="button" id="runGo"><span data-icon="play_arrow"></span>运行</button>
+            <button class="ld-btn danger hidden" type="button" id="runCancelBtn">取消</button>
+            <span class="ld-hint">HTML 只生成预览，不执行脚本。</span>
+          </div>
+
+          <div class="run-result" id="runResult"></div>
+        </div>
+      </section>
+
+      <!-- ============================ C 接口调试台 ============================ -->
+      <section class="ld-sec dev-sec" id="sec-http">
+        <div class="ld-sec-head">
+          <div class="ld-sec-title"><span data-icon="language"></span>接口调试台</div>
+          <div class="ld-sec-sub">请求由手机端发出，可访问局域网与本机地址</div>
+        </div>
+        <div class="ld-sec-body">
+          <div class="ld-row" style="flex-wrap:nowrap;margin-bottom:8px">
+            <select class="ld-select" id="httpMethod" style="flex:0 0 96px" aria-label="请求方法">
+              <option>GET</option>
+              <option>POST</option>
+              <option>PUT</option>
+              <option>DELETE</option>
+              <option>PATCH</option>
+              <option>HEAD</option>
+            </select>
+            <input class="ld-input mono" id="httpUrl" type="text" spellcheck="false"
+                   placeholder="http://127.0.0.1:8080/api/status" aria-label="请求地址" style="flex:1 1 auto">
+            <button class="ld-btn primary" type="button" id="httpSend">发送</button>
+          </div>
+
+          <div class="out-head" style="margin-top:10px">
+            请求头
+            <button class="ld-btn xs outline" type="button" id="hdrAdd" style="margin-left:auto">添加</button>
+          </div>
+          <div id="hdrRows"></div>
+
+          <label class="ld-field" style="margin-top:10px">
+            <span>请求体（JSON 文本，GET/HEAD 不发送）</span>
+            <textarea class="ld-textarea mono" id="httpBody" rows="4" spellcheck="false"
+                      placeholder='{"name":"value"}'></textarea>
+          </label>
+
+          <div id="httpResult"></div>
+
+          <div class="out-head" style="margin-top:16px">
+            历史记录
+            <button class="ld-btn xs outline" type="button" id="histRefresh" style="margin-left:auto">刷新</button>
+          </div>
+          <div id="httpHistory"></div>
+        </div>
+      </section>
+
+      <!-- ============================ D 项目 ============================ -->
+      <section class="ld-sec dev-sec" id="sec-project">
+        <div class="ld-sec-head">
+          <div class="ld-sec-title"><span data-icon="folder_special"></span>项目</div>
+          <div class="ld-sec-sub" id="projSummary">建设中项目位于 .landrop/projects</div>
+          <div class="ld-sec-actions">
+            <button class="ld-btn sm outline" type="button" id="projRefresh">刷新</button>
+          </div>
+        </div>
+        <div class="ld-sec-body">
+          <div class="ld-row" style="margin-bottom:8px">
+            <input class="ld-input" id="projName" type="text" placeholder="新项目名称"
+                   spellcheck="false" autocomplete="off" style="flex:1 1 100%">
+          </div>
+          <div class="ld-row" style="margin-bottom:10px">
+            <select class="ld-select" id="projKind" style="flex:1 1 140px" aria-label="项目类型">
+              <option value="static">静态站点</option>
+              <option value="node">Node 服务</option>
+              <option value="python">Python 服务</option>
+              <option value="api">内置 JS API</option>
+            </select>
+            <button class="ld-btn" type="button" id="projCreate"><span data-icon="add"></span>创建</button>
+          </div>
+
+          <div id="projRunning"></div>
+
+          <div class="proj-list" id="projList">
+            <div class="ld-hint">正在读取项目列表…</div>
+          </div>
+
+          <div class="dev-preview" id="devPreview">
+            <div class="dev-preview-head">
+              <span id="previewName" style="font-weight:600;color:var(--text)">预览</span>
+              <span class="pv-url" id="previewUrl"></span>
+              <a class="ld-btn xs outline" id="previewOpen" href="#" target="_blank" rel="noopener">新窗口</a>
+              <button class="ld-iconbtn" type="button" id="previewClose" aria-label="关闭预览">
+                <span data-icon="close"></span>
+              </button>
+            </div>
+            <iframe id="previewFrame" title="项目预览" src="about:blank"
+                    sandbox="allow-scripts allow-forms allow-popups allow-modals allow-same-origin"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ E 站点 ============================ -->
+      <section class="ld-sec dev-sec" id="sec-site">
+        <div class="ld-sec-head">
+          <div class="ld-sec-title"><span data-icon="language"></span>站点</div>
+          <div class="ld-sec-sub site-sub">新建站点或上传 zip 源码包，立即用 <code>/s/名字/</code> 预览。</div>
+          <div class="ld-sec-actions">
+            <button class="ld-btn sm primary" type="button" id="siteCreate"><span data-icon="add"></span>新建站点</button>
+            <button class="ld-btn sm" type="button" id="siteUpload"><span data-icon="cloud_upload"></span>上传源码包</button>
+            <button class="ld-btn sm outline" type="button" id="siteRefresh">刷新</button>
+          </div>
+        </div>
+        <div class="ld-sec-body">
+          <input class="hidden" type="file" id="siteZipInput" accept=".zip,application/zip" aria-label="选择 zip 源码包">
+
+          <div class="ld-hint" id="siteSummary" style="margin:0 0 8px">正在读取站点列表…</div>
+
+          <div class="site-list" id="siteList">
+            <div class="ld-hint">正在读取站点列表…</div>
+          </div>
+
+          <div class="site-editor hidden" id="siteEditor">
+            <div class="site-editor-head">
+              <span class="site-editor-title">
+                <span data-icon="edit"></span><b id="siteEditorName"></b>
+              </span>
+              <span class="ld-hint" id="siteEditorHint">点选文件后在右侧编辑</span>
+              <button class="ld-btn xs outline" type="button" id="siteEditorClose">关闭</button>
+            </div>
+            <div class="site-editor-body">
+              <div class="site-files" id="siteFiles">
+                <div class="ld-hint">正在读取文件…</div>
+              </div>
+              <div class="site-editcol">
+                <div class="site-edithead">
+                  <span class="site-path" id="siteFilePath">未选择文件</span>
+                  <span class="ld-badge" id="siteFileSize"></span>
+                  <button class="ld-btn xs outline" type="button" id="siteFileReload" disabled>重新加载</button>
+                  <button class="ld-btn xs primary" type="button" id="siteFileSave" disabled>保存</button>
+                </div>
+                <textarea class="site-code" id="siteText" spellcheck="false" autocomplete="off"
+                          autocapitalize="off" aria-label="文件内容" disabled
+                          placeholder="选择左侧文件后在这里编辑，Ctrl/⌘ + S 保存"></textarea>
+                <p class="ld-hint site-savehint">单个文件上限 512KB；保存后重新打开预览即可看到效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="ld-hint" style="text-align:center;padding:4px 0 8px">
+        接口契约见 docs/API.md；写操作在只读模式下会被拒绝。
+      </p>
+    </div>
+  </main>
+</div>
+
+<noscript><p style="padding:16px">此页面需要启用 JavaScript。</p></noscript>
+
+<script src="/static/icons.js"></script>
+<script src="/static/nav.js"></script>
+<script src="/static/dev.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "LanDrop 文件站",
+  "short_name": "LanDrop",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e1414",
+  "theme_color": "#00696D",
+  "description": "局域网文件站",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

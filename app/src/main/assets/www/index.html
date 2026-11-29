@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00696D">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="LanDrop Server · 局域网文件站与开发工具">
+<title>LanDrop Server · 文件站</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="boot" class="boot">
+  <div class="boot-logo" data-icon="folder_open"></div>
+  <div class="boot-text">正在连接服务器…</div>
+</div>
+
+<!-- ============================ DESKTOP ============================ -->
+<div id="desktop" class="desktop hidden">
+  <div class="win">
+    <header class="win-titlebar">
+      <div class="win-brand">
+        <span class="brand-mark" data-icon="folder_open"></span>
+        <span class="brand-name">LanDrop</span>
+        <span class="brand-sub">服务器</span>
+      </div>
+      <div class="win-conn">
+        <span class="conn-dot" id="dDot"></span>
+        <span id="dConn">已连接</span>
+        <span class="conn-sep"></span>
+        <span id="dUrl" class="mono"></span>
+      </div>
+      <div class="win-tools">
+        <button class="icon-btn" id="dTheme" title="切换主题" aria-label="切换主题" data-icon="light_mode"></button>
+        <button class="icon-btn hidden" id="dLogout" title="退出登录" aria-label="退出登录" data-icon="logout"></button>
+        <button class="icon-btn" id="dInfo" title="关于" aria-label="关于" data-icon="info"></button>
+      </div>
+    </header>
+
+    <div class="win-nav">
+      <div class="nav-buttons">
+        <button class="nav-btn" id="dBack" title="后退" aria-label="后退" data-icon="arrow_back" disabled></button>
+        <button class="nav-btn" id="dForward" title="前进" aria-label="前进" data-icon="arrow_forward" disabled></button>
+        <button class="nav-btn" id="dUp" title="上一级" aria-label="上一级" data-icon="arrow_upward"></button>
+        <button class="nav-btn" id="dRefresh" title="刷新" aria-label="刷新" data-icon="refresh"></button>
+      </div>
+      <div class="addressbar" id="dAddress" title="当前位置"></div>
+      <div class="win-search">
+        <span class="search-ico" data-icon="search"></span>
+        <input id="dSearch" type="text" placeholder="搜索当前文件夹" autocomplete="off" spellcheck="false">
+        <button class="icon-btn small hidden" id="dSearchClear" aria-label="清除搜索" data-icon="close"></button>
+      </div>
+    </div>
+
+    <div class="win-commands">
+      <button class="cmd" data-cmd="new">
+        <span class="cmd-ico" data-icon="create_new_folder"></span><span>新建</span>
+        <span class="cmd-caret" data-icon="keyboard_arrow_down"></span>
+      </button>
+      <button class="cmd" data-cmd="upload"><span class="cmd-ico" data-icon="upload"></span><span>上传</span></button>
+      <button class="cmd" data-cmd="download"><span class="cmd-ico" data-icon="download"></span><span>下载</span></button>
+      <span class="cmd-sep"></span>
+      <button class="cmd" data-cmd="copy"><span class="cmd-ico" data-icon="content_copy"></span><span>复制</span></button>
+      <button class="cmd" data-cmd="cut"><span class="cmd-ico" data-icon="content_cut"></span><span>剪切</span></button>
+      <button class="cmd" data-cmd="paste" id="dPaste"><span class="cmd-ico" data-icon="content_paste"></span><span>粘贴</span></button>
+      <button class="cmd" data-cmd="rename"><span class="cmd-ico" data-icon="drive_file_rename_outline"></span><span>重命名</span></button>
+      <button class="cmd" data-cmd="delete"><span class="cmd-ico" data-icon="delete"></span><span>删除</span></button>
+      <span class="cmd-sep"></span>
+      <button class="cmd" data-cmd="sort"><span class="cmd-ico" data-icon="sort"></span><span>排序</span><span class="cmd-caret" data-icon="keyboard_arrow_down"></span></button>
+      <button class="cmd" data-cmd="view"><span class="cmd-ico" data-icon="grid_view"></span><span>视图</span><span class="cmd-caret" data-icon="keyboard_arrow_down"></span></button>
+      <button class="cmd icon-only" data-cmd="refresh" title="刷新" aria-label="刷新"><span class="cmd-ico" data-icon="refresh"></span></button>
+    </div>
+
+    <div class="win-main">
+      <aside class="navpane">
+        <div class="nav-scroll">
+          <div class="nav-group">
+            <div class="nav-title">快速访问</div>
+            <button class="nav-item" data-path="/"><span class="nav-ico" data-icon="home"></span><span class="nav-label">主页</span></button>
+            <div id="dQuick"></div>
+          </div>
+          <div class="nav-group">
+            <div class="nav-title">工具</div>
+            <a class="nav-item" href="/terminal"><span class="nav-ico" data-icon="terminal"></span><span class="nav-label">终端</span></a>
+            <a class="nav-item" href="/dev"><span class="nav-ico" data-icon="code"></span><span class="nav-label">开发环境</span></a>
+            <a class="nav-item" href="/ai"><span class="nav-ico" data-icon="spark"></span><span class="nav-label">AI 助手</span></a>
+          </div>
+          <div class="nav-group">
+            <div class="nav-title">此电脑</div>
+            <button class="nav-item" data-path="/" id="dDrive">
+              <span class="nav-ico" data-icon="storage"></span>
+              <span class="nav-label">内部存储 <small id="dDriveFree"></small></span>
+            </button>
+          </div>
+        </div>
+        <div class="nav-storage">
+          <div class="storage-head"><span>存储空间</span><span id="dSpaceText" class="mono">—</span></div>
+          <div class="storage-bar"><i id="dSpaceBar" style="width:0%"></i></div>
+          <div class="storage-foot" id="dSpaceFoot">—</div>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="details-head" id="dHead">
+          <label class="chk"><input type="checkbox" id="dSelectAll" aria-label="全选"><span></span></label>
+          <button class="col col-name" data-sort="name">名称<span class="sort-ind"></span></button>
+          <button class="col col-date" data-sort="mtime">修改日期<span class="sort-ind"></span></button>
+          <button class="col col-type" data-sort="kind">类型<span class="sort-ind"></span></button>
+          <button class="col col-size" data-sort="size">大小<span class="sort-ind"></span></button>
+        </div>
+        <div id="dList" class="file-list details"></div>
+        <div id="dEmpty" class="empty hidden">
+          <div class="empty-ico" data-icon="folder_open"></div>
+          <div class="empty-title">此文件夹为空</div>
+          <div class="empty-desc">拖入文件即可上传</div>
+          <button class="btn primary" data-cmd="upload">上传文件</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="win-statusbar">
+      <div id="dCount" class="status-item">0 个项目</div>
+      <div id="dSelection" class="status-item"></div>
+      <div class="status-right">
+        <span class="badge hidden" id="dReadOnly">只读</span>
+        <span class="status-item" id="dServer"></span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================ MOBILE ============================ -->
+<div id="mobile" class="mobile hidden">
+  <header class="m-header">
+    <div class="m-appbar">
+      <button class="m-icon-btn" id="mMenu" aria-label="菜单" data-icon="menu"></button>
+      <div class="m-brand"><span class="m-brand-mark" data-icon="folder_open"></span><span>LanDrop</span><small>服务器</small></div>
+      <button class="m-icon-btn" id="mSearchBtn" aria-label="搜索" data-icon="search"></button>
+      <button class="m-icon-btn" id="mMore" aria-label="更多" data-icon="more_vert"></button>
+    </div>
+    <div class="m-crumbbar">
+      <button class="m-icon-btn" id="mUp" aria-label="上一级" data-icon="arrow_back"></button>
+      <div class="m-crumbs" id="mCrumbs"></div>
+      <button class="m-icon-btn" id="mSortBtn" aria-label="排序" data-icon="sort"></button>
+    </div>
+    <div class="m-search hidden" id="mSearchWrap">
+      <span class="search-ico" data-icon="search"></span>
+      <input id="mSearch" type="text" placeholder="搜索当前文件夹" autocomplete="off">
+      <button class="m-icon-btn small" id="mSearchClose" aria-label="关闭搜索" data-icon="close"></button>
+    </div>
+    <div class="m-pathbar" id="mPathBar">
+      <span class="m-chip" id="mChip"><span data-icon="folder"></span><b>内部存储</b></span>
+      <span class="m-path-meta" id="mPathMeta"></span>
+    </div>
+  </header>
+
+  <main class="m-body">
+    <div class="m-list" id="mList"></div>
+    <div id="mEmpty" class="empty hidden">
+      <div class="empty-ico" data-icon="folder_open"></div>
+      <div class="empty-title">空文件夹</div>
+      <div class="empty-desc">点击底部「上传」添加文件</div>
+    </div>
+  </main>
+
+  <footer class="m-bottombar" id="mToolbar">
+    <button class="m-tool" data-cmd="upload"><span data-icon="cloud_upload"></span><span>上传</span></button>
+    <button class="m-tool" data-cmd="new"><span data-icon="create_new_folder"></span><span>新建</span></button>
+    <button class="m-tool" data-cmd="select"><span data-icon="select_all"></span><span>多选</span></button>
+    <button class="m-tool" data-cmd="more"><span data-icon="more_horiz"></span><span>更多</span></button>
+  </footer>
+
+  <footer class="m-selection hidden" id="mSelectionBar">
+    <div class="m-sel-count"><b id="mSelCount">0</b> 项</div>
+    <div class="m-sel-actions">
+      <button class="m-tool" data-cmd="copy"><span data-icon="content_copy"></span><span>复制</span></button>
+      <button class="m-tool" data-cmd="cut"><span data-icon="content_cut"></span><span>剪切</span></button>
+      <button class="m-tool" data-cmd="rename"><span data-icon="drive_file_rename_outline"></span><span>重命名</span></button>
+      <button class="m-tool danger" data-cmd="delete"><span data-icon="delete"></span><span>删除</span></button>
+      <button class="m-tool" data-cmd="more"><span data-icon="more_horiz"></span><span>更多</span></button>
+    </div>
+  </footer>
+
+  <div class="drawer-scrim hidden" id="mScrim"></div>
+  <aside class="drawer" id="mDrawer">
+    <div class="drawer-head">
+      <div class="drawer-logo" data-icon="folder_open"></div>
+      <div>
+        <div class="drawer-title">LanDrop</div>
+        <div class="drawer-sub" id="mDevice">局域网服务器</div>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">快速访问</div>
+      <div id="mQuick"></div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">存储</div>
+      <div class="drawer-storage">
+        <div class="storage-head"><span id="mRootName">内部存储</span><span id="mSpaceText" class="mono">—</span></div>
+        <div class="storage-bar"><i id="mSpaceBar" style="width:0%"></i></div>
+        <div class="storage-foot" id="mSpaceFoot">—</div>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">工具</div>
+      <a class="drawer-item" href="/terminal"><span data-icon="terminal"></span>终端</a>
+      <a class="drawer-item" href="/dev"><span data-icon="code"></span>开发环境</a>
+      <a class="drawer-item" href="/ai"><span data-icon="spark"></span>AI 助手</a>
+    </div>
+    <div class="drawer-section">
+      <button class="drawer-item" id="mTheme"><span data-icon="light_mode"></span>切换主题</button>
+      <button class="drawer-item" id="mRefresh"><span data-icon="refresh"></span>刷新目录</button>
+      <button class="drawer-item" id="mAbout"><span data-icon="info"></span>服务器信息</button>
+      <button class="drawer-item danger hidden" id="mLogout"><span data-icon="logout"></span>退出登录</button>
+    </div>
+    <div class="drawer-foot" id="mDrawerUrl">—</div>
+    <a class="drawer-license" href="https://github.com/tiZAesi/LanDrop-Server" target="_blank" rel="noopener">GPL-3.0 · tiZAesi</a>
+  </aside>
+</div>
+
+<!-- ============================ SHARED UI ============================ -->
+<div id="login" class="login hidden">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="login-logo" data-icon="folder_open"></div>
+    <h1>LanDrop</h1>
+    <p class="login-sub">此文件站已开启访问密码</p>
+    <label class="field">
+      <span class="field-label">访问密码</span>
+      <input id="loginPassword" type="password" placeholder="请输入密码" autocomplete="current-password" required>
+    </label>
+    <div class="login-error hidden" id="loginError">密码不正确，请重试</div>
+    <button class="btn primary block" type="submit" id="loginButton">进入文件站</button>
+    <div class="login-foot">LanDrop · GPL-3.0 · tiZAesi</div>
+  </form>
+</div>
+
+<div id="dropOverlay" class="drop-overlay hidden">
+  <div class="drop-card">
+    <div class="drop-ico" data-icon="cloud_upload"></div>
+    <div class="drop-title">释放以上传</div>
+    <div class="drop-desc" id="dropDest">上传到当前文件夹</div>
+  </div>
+</div>
+
+<div id="uploadPanel" class="upload-panel hidden">
+  <div class="upload-head">
+    <span class="upload-title">传输任务</span>
+    <span class="upload-summary" id="uploadSummary"></span>
+    <button class="icon-btn small" id="uploadClose" aria-label="关闭" data-icon="close"></button>
+  </div>
+  <div class="upload-list" id="uploadList"></div>
+</div>
+
+<div id="ctxMenu" class="ctx hidden"></div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div id="preview" class="preview hidden">
+  <header class="preview-head">
+    <div class="preview-title">
+      <span class="pv-ico" id="pvIcon"></span>
+      <span id="pvName">预览</span>
+    </div>
+    <div class="preview-tools">
+      <a class="icon-btn" id="pvDownload" title="下载" aria-label="下载" data-icon="download" href="#"></a>
+      <button class="icon-btn" id="pvClose" title="关闭" aria-label="关闭" data-icon="close"></button>
+    </div>
+  </header>
+  <div class="preview-body" id="pvBody"></div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<input type="file" id="fileInput" multiple hidden>
+<input type="file" id="dirInput" webkitdirectory directory multiple hidden>
+
+<script src="/static/icons.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

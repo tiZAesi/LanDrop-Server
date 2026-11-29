@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00696D">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="LanDrop 网页终端">
+<title>LanDrop · 终端</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+  /* 首屏前先定主题，避免深色模式下白屏闪一下 */
+  try {
+    var ldTheme = localStorage.getItem('landrop.theme') || 'auto';
+    if (ldTheme !== 'light' && ldTheme !== 'dark') {
+      ldTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = ldTheme;
+  } catch (e) { /* 存储不可用时使用默认浅色 */ }
+</script>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/nav.css">
+</head>
+<body class="ld-page" data-page="terminal">
+<div class="ld-app">
+
+  <header class="ld-topbar">
+    <a class="ld-brand" href="/" title="返回文件站">
+      <span class="ld-brand-mark"><span data-icon="folder_open"></span></span>
+      <span class="ld-brand-name">LanDrop</span>
+      <span class="ld-brand-page">终端</span>
+    </a>
+    <span class="ld-spacer"></span>
+    <button class="ld-iconbtn" type="button" data-ld-theme aria-label="切换主题"><span data-icon="light_mode"></span></button>
+  </header>
+
+  <div class="term-shell">
+    <div class="term-bar">
+      <div class="term-cwd" title="当前工作目录">
+        <span data-icon="folder"></span>
+        <span class="term-cwd-path" id="termCwd">/sdcard</span>
+      </div>
+      <div class="term-tools">
+        <button class="term-tool" type="button" data-term-act="font-down" title="减小字号" aria-label="减小字号">A−</button>
+        <button class="term-tool" type="button" data-term-act="font-up" title="增大字号" aria-label="增大字号">A+</button>
+        <button class="term-tool" type="button" data-term-act="clear" title="清屏（Ctrl+L）" aria-label="清屏"><span data-icon="delete_sweep"></span></button>
+        <button class="term-tool" type="button" data-term-act="reconnect" title="重新连接" aria-label="重新连接"><span data-icon="refresh"></span></button>
+      </div>
+    </div>
+
+    <div class="term-quick" id="termQuick" aria-label="快捷命令"></div>
+
+    <div class="term-status">
+      <span class="ld-dot busy" id="termDot"></span>
+      <span class="term-status-text" id="termStatusText">连接中…</span>
+      <span class="term-status-extra" id="termStatusExtra"></span>
+    </div>
+
+    <div class="term-notice hidden" id="termNotice" role="status">
+      <span data-icon="warning"></span>
+      <span id="termNoticeText"></span>
+    </div>
+
+    <div class="term-body" id="termBody" aria-label="终端输出">
+      <div id="termLines"></div>
+      <div class="term-line term-cursor-line" id="termCur"></div>
+    </div>
+
+    <form class="term-inputrow" id="termForm" autocomplete="off">
+      <span class="term-prompt" id="termPrompt">/sdcard $</span>
+      <input class="term-input" id="termInput" type="text" name="cmd" spellcheck="false"
+             autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="send"
+             placeholder="输入命令后回车执行" aria-label="命令输入">
+      <button class="ld-btn primary term-send" id="termSend" type="submit">发送</button>
+      <button class="ld-btn danger term-send hidden" id="termStop" type="button">取消</button>
+    </form>
+  </div>
+</div>
+
+<noscript><p style="padding:16px">此页面需要启用 JavaScript。</p></noscript>
+
+<script src="/static/icons.js"></script>
+<script src="/static/nav.js"></script>
+<script src="/static/terminal.js"></script>
+</body>
+</html>
